@@ -62,16 +62,20 @@ public struct DimensionalMeasurement: Equatable, Hashable, CustomStringConvertib
     }
 
     /// Add two measurements with the same dimensions.
-    /// Traps if dimensions don't match.
+    /// Traps if dimensions don't match, in every build configuration.
     public static func + (lhs: DimensionalMeasurement, rhs: DimensionalMeasurement) -> DimensionalMeasurement {
-        precondition(lhs.dimensions == rhs.dimensions, "Cannot add measurements with different dimensions: \(lhs.dimensions) vs \(rhs.dimensions)")
+        guard lhs.hasSameDimensions(as: rhs) else {
+            fatalError("Cannot add measurements with different dimensions: \(lhs.dimensions) vs \(rhs.dimensions)")
+        }
         return DimensionalMeasurement(value: lhs.value + rhs.value, dimensions: lhs.dimensions)
     }
 
     /// Subtract two measurements with the same dimensions.
-    /// Traps if dimensions don't match.
+    /// Traps if dimensions don't match, in every build configuration.
     public static func - (lhs: DimensionalMeasurement, rhs: DimensionalMeasurement) -> DimensionalMeasurement {
-        precondition(lhs.dimensions == rhs.dimensions, "Cannot subtract measurements with different dimensions: \(lhs.dimensions) vs \(rhs.dimensions)")
+        guard lhs.hasSameDimensions(as: rhs) else {
+            fatalError("Cannot subtract measurements with different dimensions: \(lhs.dimensions) vs \(rhs.dimensions)")
+        }
         return DimensionalMeasurement(value: lhs.value - rhs.value, dimensions: lhs.dimensions)
     }
 
@@ -165,6 +169,31 @@ public struct DimensionalMeasurement: Equatable, Hashable, CustomStringConvertib
         hasher.combine(dimensions)
     }
 
+    // MARK: - Safe Addition and Subtraction
+
+    /// Whether two measurements have the same dimensions, so `+` and `-` don't trap.
+    public func hasSameDimensions(as other: DimensionalMeasurement) -> Bool {
+        return dimensions == other.dimensions
+    }
+
+    /// Add two measurements with the same dimensions.
+    /// Throws `DimensionalMeasurementError.dimensionMismatch` if the dimensions don't match.
+    public func adding(_ other: DimensionalMeasurement) throws(DimensionalMeasurementError) -> DimensionalMeasurement {
+        guard hasSameDimensions(as: other) else {
+            throw DimensionalMeasurementError.dimensionMismatch(lhs: dimensions, rhs: other.dimensions)
+        }
+        return self + other
+    }
+
+    /// Subtract two measurements with the same dimensions.
+    /// Throws `DimensionalMeasurementError.dimensionMismatch` if the dimensions don't match.
+    public func subtracting(_ other: DimensionalMeasurement) throws(DimensionalMeasurementError) -> DimensionalMeasurement {
+        guard hasSameDimensions(as: other) else {
+            throw DimensionalMeasurementError.dimensionMismatch(lhs: dimensions, rhs: other.dimensions)
+        }
+        return self - other
+    }
+
     // MARK: - Safe Comparison
 
     /// Compare two measurements with the same dimensions.
@@ -223,13 +252,13 @@ public struct DimensionalMeasurement: Equatable, Hashable, CustomStringConvertib
     }
 
     /// Add-assign a same-dimension measurement.
-    /// Traps if dimensions don't match.
+    /// Traps if dimensions don't match, in every build configuration.
     public static func += (lhs: inout DimensionalMeasurement, rhs: DimensionalMeasurement) {
         lhs = lhs + rhs
     }
 
     /// Subtract-assign a same-dimension measurement.
-    /// Traps if dimensions don't match.
+    /// Traps if dimensions don't match, in every build configuration.
     public static func -= (lhs: inout DimensionalMeasurement, rhs: DimensionalMeasurement) {
         lhs = lhs - rhs
     }
@@ -334,6 +363,21 @@ public struct DimensionalMeasurement: Equatable, Hashable, CustomStringConvertib
 
     public var asFuelEfficiency: Measurement<UnitFuelEfficiency>? {
         return convert(to: UnitFuelEfficiency.self)
+    }
+}
+
+// MARK: - Errors
+
+/// An error thrown by the checked `DimensionalMeasurement` operations
+public enum DimensionalMeasurementError: Error, Equatable, Hashable, CustomStringConvertible, Sendable {
+    /// The operands have different dimensions; `lhs` is the receiver's and `rhs` the argument's
+    case dimensionMismatch(lhs: DimensionalExponents, rhs: DimensionalExponents)
+
+    public var description: String {
+        switch self {
+        case .dimensionMismatch(let lhs, let rhs):
+            return "Measurements have different dimensions: \(lhs) vs \(rhs)"
+        }
     }
 }
 

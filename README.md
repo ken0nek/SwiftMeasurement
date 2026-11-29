@@ -42,6 +42,21 @@ area.dimensionalMeasurement.squareRoot()?.asLength  // ≈ 7.07 m
 
 Typed accessors (`.asLength`, `.asArea`, `.asSpeed`, `.asEnergy`, etc.) convert back to `Measurement<T>` — returns `nil` if the dimensions don't match.
 
+`+`, `-`, `+=` and `-=` on `DimensionalMeasurement` need operands with the same dimensions and trap on a mismatch in every build configuration. When the dimensions aren't known up front, use the throwing `adding(_:)` and `subtracting(_:)`, whose only error type is `DimensionalMeasurementError`, or check with `hasSameDimensions(as:)`:
+
+```swift
+let length = DimensionalMeasurement(10.meters)
+let time = DimensionalMeasurement(2.seconds)
+
+length.hasSameDimensions(as: time)  // false
+
+do {
+    let sum = try length.adding(time)
+} catch {
+    print(error)  // Measurements have different dimensions: L^1 vs T^1
+}
+```
+
 Every product or quotient of two unit types that lands on a third one (60 in all, such as `Speed × Duration`, `Voltage × Current`, and `Energy ÷ Duration`) has a typed operator that returns that `Measurement` directly. `Frequency × Duration` returns a plain `Double`. Annotate `let x: DimensionalMeasurement = a * b` to get the dimensional value instead.
 
 Values are computed in coherent SI units. Angles and information storage are tracked as their own dimensions, so they never convert into other dimensionless quantities.

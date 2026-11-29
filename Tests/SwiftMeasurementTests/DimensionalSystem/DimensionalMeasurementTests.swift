@@ -300,6 +300,115 @@ struct DimensionalMeasurementTests {
         }
     }
 
+    @Suite("Checked Addition and Subtraction")
+    struct CheckedAdditionSubtractionTests {
+        let length = DimensionalMeasurement(value: 10.0, dimensions: .length)
+        let time = DimensionalMeasurement(value: 3.0, dimensions: .time)
+
+        @Test("hasSameDimensions - same dimensions")
+        func hasSameDimensionsMatching() {
+            let other = DimensionalMeasurement(value: -2.0, dimensions: .length)
+            #expect(length.hasSameDimensions(as: other))
+            #expect(other.hasSameDimensions(as: length))
+        }
+
+        @Test("hasSameDimensions - different dimensions")
+        func hasSameDimensionsMismatched() {
+            #expect(!length.hasSameDimensions(as: time))
+
+            let angle = DimensionalMeasurement(value: 10.0, dimensions: .angle)
+            #expect(!angle.hasSameDimensions(as: .dimensionless(10.0)))
+        }
+
+        @Test("adding - same dimensions")
+        func addingMatching() throws {
+            let sum = try length.adding(DimensionalMeasurement(value: 5.0, dimensions: .length))
+            #expect(sum.value == 15.0)
+            #expect(sum.dimensions == .length)
+        }
+
+        @Test("subtracting - same dimensions")
+        func subtractingMatching() throws {
+            let diff = try length.subtracting(DimensionalMeasurement(value: 3.0, dimensions: .length))
+            #expect(diff.value == 7.0)
+            #expect(diff.dimensions == .length)
+        }
+
+        @Test("adding - different dimensions throws both signatures")
+        func addingMismatched() {
+            #expect(throws: DimensionalMeasurementError.dimensionMismatch(lhs: .length, rhs: .time)) {
+                try length.adding(time)
+            }
+            #expect(throws: DimensionalMeasurementError.dimensionMismatch(lhs: .time, rhs: .length)) {
+                try time.adding(length)
+            }
+        }
+
+        @Test("subtracting - different dimensions throws both signatures")
+        func subtractingMismatched() {
+            #expect(throws: DimensionalMeasurementError.dimensionMismatch(lhs: .length, rhs: .time)) {
+                try length.subtracting(time)
+            }
+            #expect(throws: DimensionalMeasurementError.dimensionMismatch(lhs: .time, rhs: .length)) {
+                try time.subtracting(length)
+            }
+        }
+
+        @Test("adding - thrown error is statically typed")
+        func addingThrowsTypedError() {
+            do {
+                _ = try length.adding(time)
+                Issue.record("Expected a dimension mismatch")
+            } catch {
+                switch error {
+                case .dimensionMismatch(let lhs, let rhs):
+                    #expect(lhs == .length)
+                    #expect(rhs == .time)
+                }
+            }
+        }
+
+        @Test("subtracting - thrown error is statically typed")
+        func subtractingThrowsTypedError() {
+            do {
+                _ = try length.subtracting(time)
+                Issue.record("Expected a dimension mismatch")
+            } catch {
+                switch error {
+                case .dimensionMismatch(let lhs, let rhs):
+                    #expect(lhs == .length)
+                    #expect(rhs == .time)
+                }
+            }
+        }
+
+        @Test("Error description names both signatures")
+        func errorDescription() {
+            let error = DimensionalMeasurementError.dimensionMismatch(lhs: .length, rhs: .speed)
+            #expect(error.description == "Measurements have different dimensions: L^1 vs L^1·T^-1")
+        }
+
+#if compiler(>=6.2) && (os(macOS) || os(Linux))
+        @Test("Operators trap on different dimensions")
+        func operatorsTrap() async {
+            await #expect(processExitsWith: .failure) {
+                _ = DimensionalMeasurement(value: 1, dimensions: .length) + DimensionalMeasurement(value: 1, dimensions: .time)
+            }
+            await #expect(processExitsWith: .failure) {
+                _ = DimensionalMeasurement(value: 1, dimensions: .length) - DimensionalMeasurement(value: 1, dimensions: .time)
+            }
+            await #expect(processExitsWith: .failure) {
+                var length = DimensionalMeasurement(value: 1, dimensions: .length)
+                length += DimensionalMeasurement(value: 1, dimensions: .time)
+            }
+            await #expect(processExitsWith: .failure) {
+                var length = DimensionalMeasurement(value: 1, dimensions: .length)
+                length -= DimensionalMeasurement(value: 1, dimensions: .time)
+            }
+        }
+#endif
+    }
+
     @Suite("Reciprocal Operator")
     struct ReciprocalOperatorTests {
 
