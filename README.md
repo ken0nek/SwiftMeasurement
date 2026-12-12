@@ -61,6 +61,17 @@ Every product or quotient of two unit types that lands on a third one (60 in all
 
 Values are computed in coherent SI units. Angles and information storage are tracked as their own dimensions, so they never convert into other dimensionless quantities.
 
+### Temperature changes
+
+Use `difference(from:)` for a signed change between two readings.
+
+```swift
+let change = 30.celsius.difference(from: 20.celsius)
+print(change.celsius, change.kelvin, change.fahrenheit)  // 10.0 10.0 18.0
+```
+
+On `DimensionalMeasurement`, `difference(from:)` returns `nil` unless both readings are temperatures. Subtracting them with `-` gives a difference in kelvin. Reading it through `asTemperature` and converting to Celsius applies the absolute offset, turning a 10 K rise into −263.15 °C.
+
 ## Supported Units
 
 <details>

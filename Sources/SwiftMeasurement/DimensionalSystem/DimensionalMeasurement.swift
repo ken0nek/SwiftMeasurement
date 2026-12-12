@@ -72,6 +72,8 @@ public struct DimensionalMeasurement: Equatable, Hashable, CustomStringConvertib
 
     /// Subtract two measurements with the same dimensions.
     /// Traps if dimensions don't match, in every build configuration.
+    /// For temperatures, the result is a difference in kelvin. Converting it as an
+    /// absolute temperature applies an offset. Use `difference(from:)` to change scales.
     public static func - (lhs: DimensionalMeasurement, rhs: DimensionalMeasurement) -> DimensionalMeasurement {
         guard lhs.hasSameDimensions(as: rhs) else {
             fatalError("Cannot subtract measurements with different dimensions: \(lhs.dimensions) vs \(rhs.dimensions)")
@@ -187,6 +189,7 @@ public struct DimensionalMeasurement: Equatable, Hashable, CustomStringConvertib
 
     /// Subtract two measurements with the same dimensions.
     /// Throws `DimensionalMeasurementError.dimensionMismatch` if the dimensions don't match.
+    /// For temperatures, use `difference(from:)` to convert the change in kelvin without an offset.
     public func subtracting(_ other: DimensionalMeasurement) throws(DimensionalMeasurementError) -> DimensionalMeasurement {
         guard hasSameDimensions(as: other) else {
             throw DimensionalMeasurementError.dimensionMismatch(lhs: dimensions, rhs: other.dimensions)
@@ -259,6 +262,7 @@ public struct DimensionalMeasurement: Equatable, Hashable, CustomStringConvertib
 
     /// Subtract-assign a same-dimension measurement.
     /// Traps if dimensions don't match, in every build configuration.
+    /// For temperatures, use `difference(from:)` to convert the change in kelvin without an offset.
     public static func -= (lhs: inout DimensionalMeasurement, rhs: DimensionalMeasurement) {
         lhs = lhs - rhs
     }
@@ -345,6 +349,8 @@ public struct DimensionalMeasurement: Equatable, Hashable, CustomStringConvertib
         return convert(to: UnitElectricCharge.self)
     }
 
+    /// Treats the value as an absolute temperature. Converting a difference in kelvin
+    /// this way applies the Celsius or Fahrenheit offset. Use `difference(from:)` instead.
     public var asTemperature: Measurement<UnitTemperature>? {
         return convert(to: UnitTemperature.self)
     }
