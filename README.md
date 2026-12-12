@@ -25,19 +25,26 @@ Works with `Int`, `Double`, and `Float` across all 22 Foundation unit types.
 
 ```swift
 // Speed × Time = Distance — a typed Measurement<UnitLength>
-let distance = 60.kilometersPerHour * 2.hours
-distance.converted(to: .kilometers)  // 120.0 km
+let distance = 20.metersPerSecond * 10.minutes
+print(distance.converted(to: .kilometers))  // 12.0 km
 
 // Length × Length = Area
 let area = 10.meters * 5.meters      // Measurement<UnitArea>
-area.converted(to: .squareMeters)    // 50.0 m²
+print(area.converted(to: .squareMeters))  // 50.0 m²
 
 // Anything without a typed result stays a DimensionalMeasurement
 let kineticEnergy = 0.5 * DimensionalMeasurement(2.kilograms) * DimensionalMeasurement(10.metersPerSecond).power(2)
-kineticEnergy.asEnergy               // 100.0 J
+if let energy = kineticEnergy.asEnergy { print(energy) }  // 100.0 J
 
 // Square root
-area.dimensionalMeasurement.squareRoot()?.asLength  // ≈ 7.07 m
+if let side = area.dimensionalMeasurement.squareRoot()?.asLength { print(side) }  // ≈ 7.07 m
+```
+
+Conversions use Foundation's factors, including a rounded 0.277778 m/s per km/h. At 36 km/h, the calculated distance in one second slightly exceeds a strict 10 m limit. To avoid that factor, build the speed from length and time and compare in SI.
+
+```swift
+print(36.kilometersPerHour * 1.seconds)       // 10.000008000000001 m
+print((36.kilometers / 1.hours) * 1.seconds)  // 10.0 m
 ```
 
 Typed accessors (`.asLength`, `.asArea`, `.asSpeed`, `.asEnergy`, etc.) convert back to `Measurement<T>` — returns `nil` if the dimensions don't match.
@@ -71,6 +78,17 @@ print(change.celsius, change.kelvin, change.fahrenheit)  // 10.0 10.0 18.0
 ```
 
 On `DimensionalMeasurement`, `difference(from:)` returns `nil` unless both readings are temperatures. Subtracting them with `-` gives a difference in kelvin. Reading it through `asTemperature` and converting to Celsius applies the absolute offset, turning a 10 K rise into −263.15 °C.
+
+### Equality and collection keys
+
+For matching dimensions, `DimensionalMeasurement` allows a relative difference of `1e-10` in `==`. Equality is nontransitive for nearby values. A can equal B and B can equal C while A differs from C. Insertion order can then change the number of keys in a `Set` or dictionary.
+
+For finite values of one known dimension, use the coherent SI values as exact keys.
+
+```swift
+let lengths = [1.0, 1.00000000009, 1.00000000018].map { $0.meters.dimensionalMeasurement }
+print(Set(lengths.map(\.value)).count)  // 3
+```
 
 ## Supported Units
 
@@ -151,7 +169,7 @@ let mass: Measurement<UnitMass>? = raw.measurement(as: UnitMass.self)
 
 **Mapping primitives.** The `UnitIdentifierRepresentable` protocol exposes both directions for custom wire shapes — `UnitMass.grams.unitIdentifier == "gram"` and `UnitMass.unit(forIdentifier: "ounce") == .ounces` — and lets you conform your own `Dimension` subclasses (see the protocol's documentation for the recipe).
 
-Notes: encoding emits the measurement's current unit as-is (convert first to control the wire unit); all 22 Foundation `Dimension` types are covered for every constant with a regular CLDR 48.2 identifier; a few identifiers (e.g. `bar`) are valid CLDR but outside the smaller [ECMA-402 sanctioned subset](https://tc39.es/ecma402/#table-sanctioned-single-unit-identifiers) that `Intl.NumberFormat` formats.
+Encoding preserves the current unit. Convert first to choose the wire unit. The mapping covers all 22 Foundation `Dimension` types using regular CLDR 48.2 identifiers. It leaves out `UnitVolume.cups` because Foundation uses 240 mL and CLDR's `cup` is about 236.588 mL. Some identifiers such as `bar` fall outside the [ECMA-402 sanctioned subset](https://tc39.es/ecma402/#table-sanctioned-single-unit-identifiers) that `Intl.NumberFormat` formats.
 
 ## Migrating to 3.0
 

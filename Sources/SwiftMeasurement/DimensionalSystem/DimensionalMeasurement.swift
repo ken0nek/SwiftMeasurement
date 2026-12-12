@@ -17,7 +17,9 @@ public struct DimensionalMeasurement: Equatable, Hashable, CustomStringConvertib
         self.dimensions = dimensions
     }
 
-    /// Create from a Foundation Measurement
+    /// Uses Foundation's conversion factors, some of which are rounded. For example,
+    /// 0.277778 m/s per km/h puts 36 km/h just above a strict 10 m/s limit.
+    /// Build the speed from `36.kilometers / 1.hours` to avoid that factor.
     public init<UnitType: Dimension & DimensionalUnit>(_ measurement: Measurement<UnitType>) {
         self.value = measurement.converted(to: UnitType.baseUnit()).value * UnitType.coherentScale
         self.dimensions = UnitType.dimensions
@@ -150,6 +152,10 @@ public struct DimensionalMeasurement: Equatable, Hashable, CustomStringConvertib
 
     // MARK: - Equatable Protocol Implementation
 
+    /// Requires matching dimensions and allows a difference of `1e-10` times the larger
+    /// magnitude for finite values. This can make equality nontransitive, so set and
+    /// dictionary counts can depend on insertion order. For finite measurements of one
+    /// known dimension, use `value` as an exact key.
     public static func == (lhs: DimensionalMeasurement, rhs: DimensionalMeasurement) -> Bool {
         // First check if dimensions match
         guard lhs.dimensions == rhs.dimensions else {
