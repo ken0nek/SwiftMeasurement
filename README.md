@@ -168,7 +168,7 @@ SwiftMeasurement runs its tests on Linux as well as macOS, which has turned up g
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ken0nek/SwiftMeasurement.git", from: "3.1.0")
+    .package(url: "https://github.com/ken0nek/SwiftMeasurement.git", from: "3.1.1")
 ]
 ```
 
