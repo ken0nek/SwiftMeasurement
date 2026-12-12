@@ -1,0 +1,9 @@
+# Why not a CHANGELOG.md: the release pages carry the notes, and GitHub drafts
+# them from the merged work.
+# A release is a patch unless its pull request is labeled tagpr:minor or tagpr:major.
+[tagpr]
+	releaseBranch = main
+	versionFile = README.md
+	vPrefix = false
+	changelog = false
+	release = true

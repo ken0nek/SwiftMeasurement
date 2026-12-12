@@ -1,0 +1,26 @@
+name: tagpr
+
+on:
+  push:
+    branches: [main]
+  # A label on the release pull request takes effect at the next run.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+# Why no `concurrency` group: a pending run that a later push replaces is the only
+# run that would tag a merged release.
+jobs:
+  tagpr:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: Songmu/tagpr@047aec4b6c0ce166f52958b5a97f5a3d927fd65b # v1.22.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
