@@ -182,12 +182,12 @@ Encoding preserves the current unit. Convert first to choose the wire unit. The 
 
 ## Upstream contributions
 
-SwiftMeasurement runs its tests on Linux as well as macOS, which has turned up gaps in Foundation's open-source implementation. The fixes go to swift-corelibs-foundation instead of staying as workarounds here.
+SwiftMeasurement runs its tests on Linux as well as macOS, which has turned up gaps in Foundation's open-source implementation. The fixes go to swift-corelibs-foundation instead of staying as workarounds here. All four are merged. A Linux toolchain released without a fix keeps the old behavior.
 
-- [Add `UnitFrequency.framesPerSecond`](https://github.com/swiftlang/swift-corelibs-foundation/pull/5414), which was missing on Linux
-- [Use a linear converter for `UnitFuelEfficiency.litersPer100Kilometers`](https://github.com/swiftlang/swift-corelibs-foundation/pull/5586), which inverted the value when converting out of it on Linux
-- [Fix the inverted coefficient of `UnitMass.stones`](https://github.com/swiftlang/swift-corelibs-foundation/pull/5587), which converted 1 st to 0.157 kg instead of 6.35 kg on Linux
-- [Use exact coefficients for imperial and astronomical units](https://github.com/swiftlang/swift-corelibs-foundation/pull/5588), which were rounded on Linux, so 1 mi converted to 5279.987 ft
+- [Add `UnitFrequency.framesPerSecond`](https://github.com/swiftlang/swift-corelibs-foundation/pull/5414), which was missing on Linux. Merged 2026-02-24, released in Swift 6.4
+- [Use a linear converter for `UnitFuelEfficiency.litersPer100Kilometers`](https://github.com/swiftlang/swift-corelibs-foundation/pull/5586), which inverted the value when converting out of it on Linux. Merged 2026-10-15, first in Swift 6.5 (not released yet)
+- [Fix the inverted coefficient of `UnitMass.stones`](https://github.com/swiftlang/swift-corelibs-foundation/pull/5587), which converts 1 st to 0.157 kg instead of 6.35 kg on Linux. Merged 2026-12-14, not in a release yet
+- [Use exact coefficients for imperial and astronomical units](https://github.com/swiftlang/swift-corelibs-foundation/pull/5588), which are rounded on Linux, so 1 mi converts to 5279.987 ft. Merged 2026-12-14, not in a release yet
 
 ## Installation
 
