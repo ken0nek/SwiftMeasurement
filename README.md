@@ -68,6 +68,21 @@ Every product or quotient of two unit types that lands on a third one (60 in all
 
 Values are computed in coherent SI units. Angles and information storage are tracked as their own dimensions, so they never convert into other dimensionless quantities.
 
+### Adding scaled measurements
+
+Before you add several scaled measurements, bind each one to a constant.
+
+```swift
+// Slow: the compiler takes about 2 seconds to type-check this line
+let slow = 3.meters * 2 + 4.meters * 3 - 1.meters / 2  // 17.5 m
+
+// Fast: a few milliseconds for the same sum
+let a = 3.meters, b = 4.meters, c = 1.meters
+let fast = a * 2 + b * 3 - c / 2  // 17.5 m
+```
+
+With one more term, such as `+ 5.meters * 4`, the slow line does not compile: the compiler reports that it is "unable to type-check this expression in reasonable time". With all four measurements bound to constants, the longer line also takes a few milliseconds. A plain sum of literals is slow from five terms, and six do not compile, so bind those to constants too. Times are from Swift 6.4 on an Apple M4.
+
 ### Temperature changes
 
 Use `difference(from:)` for a signed change between two readings.
