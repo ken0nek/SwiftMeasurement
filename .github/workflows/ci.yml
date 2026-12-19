@@ -33,6 +33,22 @@ jobs:
       - name: Run tests
         run: swift test
 
+      # Why only swift:6.4: older compilers reject the flag.
+      # Why 10000 and not the limit itself: the slowest budgeted expressions must show
+      # up in the log, so a build that reports nothing fails instead of passing.
+      - name: Verify type-check cost stays within budget
+        if: matrix.container == 'swift:6.4'
+        run: |
+          limit=100000
+          log="$RUNNER_TEMP/type-check.log"
+          swift build --build-tests --scratch-path .build/type-check-budget \
+            -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking-scopes \
+            -Xswiftc -Xfrontend -Xswiftc 10000 > "$log" 2>&1 || { cat "$log"; exit 1; }
+          grep -E '^[^ ].*scope\(s\) to type-check' "$log" | sort -u || true
+          max=$(grep -oE 'took [0-9]+ scope' "$log" | grep -oE '[0-9]+' | sort -n | tail -n 1)
+          echo "Slowest expression: ${max:-none reported} scopes, limit $limit"
+          [ -n "$max" ] && [ "$max" -le "$limit" ]
+
       - name: Verify generated typed operators are current
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"

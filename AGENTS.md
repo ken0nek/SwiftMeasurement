@@ -24,7 +24,7 @@ swift run GenerateTypedAlgebra                    # Regenerate typed operators a
 
 No linter configured. Follow `.editorconfig` (4-space indent, LF line endings).
 
-CI (`.github/workflows/ci.yml`) runs on macOS and in Linux `swift:*` containers. It fails if `Sources/SwiftMeasurementCodable` imports `SwiftMeasurement`, or if the generated typed operators are stale.
+CI (`.github/workflows/ci.yml`) runs on macOS and in Linux `swift:*` containers. It fails if `Sources/SwiftMeasurementCodable` imports `SwiftMeasurement`, or if the generated typed operators are stale. It also fails if one expression passes 100,000 type-checker scopes (`swift:6.4` leg only).
 
 ## Architecture
 
