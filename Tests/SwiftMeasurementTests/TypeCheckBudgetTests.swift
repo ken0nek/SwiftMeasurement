@@ -28,9 +28,9 @@ struct TypeCheckBudgetTests {
         let builtSpeed = (36.kilometers / 1.hours) * 1.seconds
         #expect(roundedSpeed.value > builtSpeed.value)
 
-        let a = 3.meters, b = 4.meters, c = 1.meters
-        let three = a * 2 + b * 3 - c / 2
-        let four = a * 2 + b * 3 - c / 2 + 5.meters * 4
+        let a = 3.meters * 2, b = 4.meters * 3, c = 1.meters / 2, d = 5.meters * 4
+        let three = a + b - c
+        let four = a + b - c + d
         #expect(three.value == 17.5)
         #expect(four.value == 37.5)
 

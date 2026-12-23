@@ -77,11 +77,11 @@ Before you add several scaled measurements, bind each one to a constant.
 let slow = 3.meters * 2 + 4.meters * 3 - 1.meters / 2  // 17.5 m
 
 // Fast: a few milliseconds for the same sum
-let a = 3.meters, b = 4.meters, c = 1.meters
-let fast = a * 2 + b * 3 - c / 2  // 17.5 m
+let a = 3.meters * 2, b = 4.meters * 3, c = 1.meters / 2
+let fast = a + b - c  // 17.5 m
 ```
 
-With one more term, such as `+ 5.meters * 4`, the slow line does not compile: the compiler reports that it is "unable to type-check this expression in reasonable time". With all four measurements bound to constants, the longer line also takes a few milliseconds. A plain sum of literals is slow from five terms, and six do not compile, so bind those to constants too. Times are from Swift 6.4 on an Apple M4.
+With a fourth term (`+ 5.meters * 4`), the slow line does not compile: "unable to type-check this expression in reasonable time". The fast one stays fast. In Swift 6.0, the slow line takes 8 seconds, and binding only the measurements (`a * 2 + b * 3`) may fail from five terms. Bind literals in a plain sum too: five are slow, six do not compile. Other times: Swift 6.4 on an Apple M4.
 
 ### Temperature changes
 
